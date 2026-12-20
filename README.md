@@ -28,6 +28,21 @@ Docker-Container für die Karte, die Home-Assistant-Vorlagen und die Erkenntniss
 Die Karte ist eine gefahrene Route aus Gyro-Punkten, keine Raumkarte. Mehr liefert die
 Roboterplatine nicht.
 
+## Kompatible Geräte
+
+Entscheidend ist das WLAN-Modul: Roboter mit dem **WeBack-Modul auf ESP-12S-Basis** sprechen
+dasselbe UART-Protokoll.
+
+| Gerät | WLAN-Modul | Stand |
+|---|---|---|
+| Tesvor X500 / X500 Pro | ESP-12S (WeBack) | eigener Umbau, alle drei Varianten |
+| Mamibot EXVAC660 | ESP-12S (WeBack) | von einem Nutzer bestätigt: läuft unverändert, Pins, Baudrate und Protokoll identisch ([#3](https://github.com/joschnurr/tesvor-x500-homeassistant/issues/3)) |
+
+Manche Geräte tragen auf gleich aussehender Platine ein **Tuya WBR3** statt des ESP-12S. Das ist
+kein ESP, sondern ein Realtek-Chip (RTL8720CF); die Firmware hier läuft darauf nicht. Am
+einfachsten wird das Modul durch ein ESP32-S3-Board ersetzt (`tesvor-x500-esp32s3.yaml`).
+Weitere bestätigte Geräte gern als Issue melden.
+
 ## Aufbau
 
 ```
