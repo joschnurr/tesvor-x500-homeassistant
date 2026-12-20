@@ -1,0 +1,28 @@
+# Prüft bei jedem Push und Pull Request, ob alle drei Firmware-Varianten gültige
+# ESPHome-Konfigurationen sind (esphome config – ohne zu kompilieren). Die Zugangsdaten kommen
+# aus secrets.yaml.example; der API-Schlüssel wird für den Lauf zufällig erzeugt.
+name: ESPHome-Konfiguration prüfen
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  config:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        datei: [tesvor-x500-esp32s3.yaml, tesvor-x500-esp32.yaml, tesvor-x500-esp8266.yaml]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install esphome
+      - name: secrets.yaml aus der Vorlage
+        working-directory: esphome
+        run: sed "s|^tesvor_api_key: .*|tesvor_api_key: \"$(openssl rand -base64 32)\"|" secrets.yaml.example > secrets.yaml
+      - name: esphome config ${{ matrix.datei }}
+        working-directory: esphome
+        run: esphome config ${{ matrix.datei }} > /dev/null

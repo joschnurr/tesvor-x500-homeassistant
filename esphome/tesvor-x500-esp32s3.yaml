@@ -38,6 +38,8 @@ mqtt:
   id: mqtt_client
   broker: !secret mqtt_broker
   port: 1883
+  username: !secret mqtt_username   # Broker ohne anonymen Zugang (empfohlen); bei offenem Broker beliebige Werte
+  password: !secret mqtt_password
   topic_prefix: ${topic_prefix}
   discovery: false
 
