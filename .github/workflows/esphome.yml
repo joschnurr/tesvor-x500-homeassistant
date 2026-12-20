@@ -22,7 +22,8 @@ jobs:
       - run: pip install esphome
       - name: secrets.yaml aus der Vorlage
         working-directory: esphome
-        run: sed "s|^tesvor_api_key: .*|tesvor_api_key: \"$(openssl rand -base64 32)\"|" secrets.yaml.example > secrets.yaml
+        run: |
+          sed "s|^tesvor_api_key: .*|tesvor_api_key: \"$(openssl rand -base64 32)\"|" secrets.yaml.example > secrets.yaml
       - name: esphome config ${{ matrix.datei }}
         working-directory: esphome
         run: esphome config ${{ matrix.datei }} > /dev/null
