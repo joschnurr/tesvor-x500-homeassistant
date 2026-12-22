@@ -21,7 +21,7 @@ import os
 import re
 import shutil
 from pathlib import Path
-from datetime import datetime
+from datetime import datetime, timedelta
 
 import paho.mqtt.client as mqtt
 
@@ -39,6 +39,9 @@ DEVICES_FILE = BASE_DIR / "devices.json"
 MIN_POINTS_TO_ARCHIVE = int(os.getenv("TESVOR_MIN_POINTS_TO_ARCHIVE", "5"))
 # höchstens so viele Archivrouten je Gerät behalten, ältere löschen (0 = unbegrenzt)
 ARCHIVE_KEEP = int(os.getenv("TESVOR_ARCHIVE_KEEP", "30"))
+
+# Nach einem Neustart des Containers eine unterbrochene Fahrt fortsetzen, wenn sie höchstens so alt ist
+RESUME_MAX_AGE = timedelta(hours=1)
 
 DEVICE_NAMES = {}
 for teil in os.getenv("TESVOR_DEVICE_NAMES", "").split(","):
@@ -81,6 +84,7 @@ class Device:
         self.last_seen = None
         self.archived_this_session = False
         self.write_archive_index()
+        self.resume_session()
 
     # --- laufende Fahrt ---------------------------------------------------------------
     def current_payload(self) -> dict:
@@ -96,6 +100,27 @@ class Device:
 
     def save_current(self) -> None:
         save_json_atomic(self.current_file, self.current_payload())
+
+    def resume_session(self) -> None:
+        """Unterbrochene Fahrt aus current.json fortsetzen (Neustart oder Update des Containers).
+
+        Nicht fortgesetzt wird, was schon im Archiv liegt (gleiche Startzeit) oder zu alt ist – die
+        nächste Fahrt beginnt dann wie gewohnt mit einer leeren Karte.
+        """
+        try:
+            stand = json.loads(self.current_file.read_text(encoding="utf-8"))
+            started = stand["started"]
+            if not started or datetime.now() - datetime.fromisoformat(stand["updated"]) > RESUME_MAX_AGE:
+                return
+            index = json.loads(self.index_file.read_text(encoding="utf-8"))
+            if any(f.get("started") == started for f in index["files"]):
+                return
+            points = {int(p["seq"]): p for p in stand["points"]}
+        except (OSError, ValueError, KeyError, TypeError, AttributeError):
+            return  # keine oder unlesbare Datei: ohne alte Fahrt starten
+        self.points_by_seq = points
+        self.session_started = started
+        print(f"[{self.id}] [SESSION] fortgesetzt, {len(points)} Punkte", flush=True)
 
     def reset_session(self) -> None:
         self.points_by_seq = {}
@@ -176,14 +201,20 @@ class Device:
         except json.JSONDecodeError as e:
             print(f"[{self.id}] [WARN] invalid json: {e}: {text}", flush=True)
             return
+        paket = data.get("p") if isinstance(data, dict) else None
+        if not isinstance(paket, list):
+            print(f"[{self.id}] [WARN] unerwartete Nutzlast: {text[:200]}", flush=True)
+            return
         added = 0
-        for p in data.get("p", []):
+        for p in paket:
             if not isinstance(p, list) or len(p) != 4:
                 continue
-            seq, x, y, kind = p
-            seq = int(seq)
+            try:
+                seq, x, y, kind = (int(v) for v in p)
+            except (TypeError, ValueError):
+                continue  # ein kaputter Punkt darf den Writer nicht beenden
             if seq not in self.points_by_seq:
-                self.points_by_seq[seq] = {"seq": seq, "x": int(x), "y": int(y), "type": int(kind)}
+                self.points_by_seq[seq] = {"seq": seq, "x": x, "y": y, "type": kind}
                 added += 1
         if added:
             print(f"[{self.id}] [POINTS] +{added}, total={len(self.points_by_seq)}", flush=True)

@@ -2,6 +2,8 @@
 
 ## v1.1.1 – 2026-10-27
 
+- Karten-Writer: Startet der Container mitten in einer Fahrt neu, wird die Route fortgesetzt (höchstens 1 Stunde alt);
+  vorher begann die Karte wieder bei null. Ungültige MQTT-Nachrichten beenden den Writer nicht mehr. Tests unter `tests/`.
 - Richtungstasten: Richtung senden, einstellbare Zeit warten („Richtungsschritt", 0,3–5 s, Standard 1,5 s,
   neue Number-Entität), dann Neutral. Vorher kamen Richtung und Neutral in einem Paket, der Roboter
   ruckte nur kurz an.
