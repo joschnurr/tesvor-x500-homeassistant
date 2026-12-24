@@ -36,12 +36,29 @@ dasselbe UART-Protokoll.
 | Gerät | WLAN-Modul | Stand |
 |---|---|---|
 | Tesvor X500 / X500 Pro | ESP-12S (WeBack) | eigener Umbau, alle drei Varianten |
+| Tesvor X500 | **Tuya WBR3** | **anderes Protokoll**, Firmware aus diesem Repository passt nicht; Umbau auf ESP mit eigener Konfiguration von einem Nutzer bestätigt ([#1](https://github.com/joschnurr/tesvor-x500-homeassistant/issues/1#issuecomment-8007102586)) |
 | Mamibot EXVAC660 | ESP-12S (WeBack) | von einem Nutzer bestätigt: läuft unverändert, Pins, Baudrate und Protokoll identisch ([#3](https://github.com/joschnurr/tesvor-x500-homeassistant/issues/3)) |
 
-Manche Geräte tragen auf gleich aussehender Platine ein **Tuya WBR3** statt des ESP-12S. Das ist
-kein ESP, sondern ein Realtek-Chip (RTL8720CF); die Firmware hier läuft darauf nicht. Am
-einfachsten wird das Modul durch ein ESP32-S3-Board ersetzt (`tesvor-x500-esp32s3.yaml`).
 Weitere bestätigte Geräte gern als Issue melden.
+
+### Variante mit Tuya-WBR3-Modul
+
+Manche X500 tragen auf gleich aussehender Platine ein **Tuya WBR3** (Realtek RTL8720CF) statt des
+ESP-12S. Dort spricht auch die **Hauptplatine ein anderes Protokoll**. Das Modul gegen ein
+ESP32-Board zu tauschen funktioniert, die YAML-Dateien aus `esphome/` passen dann aber nicht.
+
+| | ESP-12S (WeBack) | WBR3 (Tuya) |
+|---|---|---|
+| Aufdruck auf dem Modul | ESP-12S | WBR3 |
+| Daten vom Roboter (115200 Baud) | `AA 1C 06 …` | `55 AA 03 …` |
+| Protokoll | [docs/protokoll.md](docs/protokoll.md) | Tuya-MCU-Protokoll mit Datenpunkten |
+| ESPHome | Dateien aus `esphome/` | eigene Konfiguration nötig, empfohlen wird dort die Komponente [`tuya`](https://esphome.io/components/tuya.html) |
+| Karte | Routenpunkte, `docker/tesvor-map/` | anderes Format (Raster mit Hindernissen und gereinigter Fläche), der Karten-Container hier passt nicht |
+
+Der Nutzer [user98258](https://github.com/user98258) hat seinen X500 mit WBR3 umgebaut und
+Datenpunkte, Startablauf, Kartenformat und das Auslesen des Moduls ausführlich beschrieben:
+**[Kommentar mit Protokoll-Dokumentation in Issue #1](https://github.com/joschnurr/tesvor-x500-homeassistant/issues/1#issuecomment-8007102586)**. Die Angaben stammen von dort und sind
+hier nicht nachgeprüft.
 
 ## Aufbau
 
