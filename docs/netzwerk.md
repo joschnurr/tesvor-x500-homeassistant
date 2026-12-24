@@ -27,26 +27,10 @@ laufen. Der Pfeil zeigt vom Gerät, das die Verbindung aufbaut, zum Ziel.
 
 ## Wie Befehle und Karte zu Home Assistant kommen
 
-```mermaid
-flowchart LR
-  HP["Hauptplatine<br/>des Roboters"]
-  ESP["ESP im Roboter<br/>(ESPHome)"]
-  HA["Home Assistant"]
-  MQTT["MQTT-Broker"]
-  MAP["tesvor-map"]
-  WWW[("Ordner<br/>www/tesvor-map")]
-  B["Browser / App"]
+![Steuerung direkt vom Home Assistant zum Roboter, Karte über MQTT-Broker und tesvor-map](bilder/steuerung-karte.png)
 
-  HA -- "Befehle, 6053" --> ESP
-  ESP -- "Zustand, Akku, Fehler<br/>(dieselbe Verbindung)" --> HA
-  ESP <-- "UART-Kabel" --> HP
-  ESP -- "Pfadpunkte, 1883" --> MQTT
-  MQTT -- "Pfadpunkte" --> MAP
-  HA <-. "optional: Zustand und<br/>Befehle über MQTT, 1883" .-> MQTT
-  MAP -. "schreibt Dateien" .-> WWW
-  WWW -. "liest Dateien" .-> HA
-  HA -- "Dashboard mit Karte, 8123" --> B
-```
+Rot ist die Steuerung, Blau der Weg der Karte, Orange die optionale Anbindung über MQTT. Der Pfeil zeigt, wer
+die Verbindung aufbaut; Daten laufen in beide Richtungen.
 
 - **Steuerung:** Home Assistant öffnet die Verbindung zum Roboter (ESPHome-API, Port 6053) und hält sie
   offen. Darüber gehen die Befehle hin und Zustand, Akkustand und Fehler zurück. Der ESP übersetzt sie
@@ -55,7 +39,7 @@ flowchart LR
   (`current.json` und je Fahrt ein Archiv) im Ordner `www/tesvor-map` von Home Assistant. Home Assistant
   liefert diesen Ordner unter `/local/tesvor-map/` aus, das Dashboard bindet dort `map.html` ein.
 - Zwischen `tesvor-map` und Home Assistant gibt es also **keine Netzwerkverbindung**, nur den gemeinsamen
-  Ordner. Im Netzwerkbild oben steht das deshalb als Bemerkung im Kasten. Laufen beide auf verschiedenen
+  Ordner. Im Bild steht das deshalb als Bemerkung im Kasten. Laufen beide auf verschiedenen
   Rechnern, muss der Ordner als Netzlaufwerk eingebunden sein.
 
 Fällt MQTT oder `tesvor-map` aus, lässt sich der Roboter weiter steuern, nur die Karte bleibt stehen.
