@@ -2,6 +2,7 @@
 
 ## v1.1.1 – 2026-10-27
 
+- Doku: Netzwerkbild mit allen Verbindungen und Ports (`docs/netzwerk.md`), dazu die NetPort-Datei zum Anpassen.
 - Doku: Geräte mit Tuya-WBR3-Modul sprechen ein anderes Protokoll, die Firmware hier passt dort auch nach
   einem Tausch gegen ein ESP32-S3-Board nicht (vorher falsch beschrieben). Verweis auf die Dokumentation in Issue #1.
 - Karten-Writer: Startet der Container mitten in einer Fahrt neu, wird die Route fortgesetzt (höchstens 1 Stunde alt);
