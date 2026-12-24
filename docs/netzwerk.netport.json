@@ -14,7 +14,7 @@
       "hostname": "",
       "bemerkung": "Nur Bibliotheken beim Kompilieren, keine Roboter-Cloud",
       "x": 1640,
-      "y": 430,
+      "y": 560,
       "symbol": "cloud",
       "anschluesse": [
         {
@@ -56,7 +56,7 @@
       "hostname": "mein-pc",
       "bemerkung": "",
       "x": 40,
-      "y": 240,
+      "y": 330,
       "symbol": "pc",
       "anschluesse": [
         {
@@ -128,7 +128,7 @@
       "hostname": "",
       "bemerkung": "",
       "x": 400,
-      "y": 420,
+      "y": 560,
       "symbol": "server",
       "anschluesse": [
         {
@@ -170,7 +170,7 @@
       "hostname": "",
       "bemerkung": "Legt die Karte als Datei in www/tesvor-map von Home Assistant ab",
       "x": 860,
-      "y": 260,
+      "y": 430,
       "symbol": "server",
       "anschluesse": [
         {
@@ -200,7 +200,7 @@
       "hostname": "tesvor-x500",
       "bemerkung": "Nimmt Befehle an, meldet den Zustand, sendet Pfadpunkte",
       "x": 860,
-      "y": 60,
+      "y": 220,
       "symbol": "wlan",
       "anschluesse": [
         {
@@ -251,8 +251,8 @@
       "typ": "Server",
       "hostname": "",
       "bemerkung": "",
-      "x": 1270,
-      "y": 150,
+      "x": 1290,
+      "y": 60,
       "symbol": "datenbank",
       "anschluesse": [
         {
@@ -334,6 +334,17 @@
       "bemerkung": "Abonniert tesvor/+/…"
     },
     {
+      "id": "v10",
+      "von": "ha",
+      "nach": "mqtt",
+      "vonAnschluss": "ha-x1",
+      "nachAnschluss": "mqtt-x1",
+      "port": 1883,
+      "protokoll": "TCP",
+      "zweck": "Optional (MQTT)",
+      "bemerkung": "Nur wenn Home Assistant den Zustand auch über MQTT lesen oder darüber steuern soll"
+    },
+    {
       "id": "v5",
       "von": "browser",
       "nach": "esphome",
@@ -382,7 +393,8 @@
     "Bedienung": "#d1242f",
     "Einrichtung": "#1a7f37",
     "Karte": "#0969da",
-    "Pakete laden": "#bc4c00"
+    "Optional (MQTT)": "#bc4c00",
+    "Pakete laden": "#8250df"
   },
   "anordnung": {
     "art": "fluss-lr",
