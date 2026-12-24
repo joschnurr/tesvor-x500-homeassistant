@@ -2,6 +2,9 @@
 
 ## v1.1.1 – 2026-10-27
 
+- Karten-Container startet ohne Internet: `paho-mqtt` und der Writer stecken jetzt in einem eigenen Image
+  (`docker/tesvor-map/Dockerfile`), vorher wurde das Paket bei jedem Start nachgeladen. **Beim Aktualisieren
+  einmal `docker compose up -d --build` ausführen**, auch nach künftigen Änderungen am Writer.
 - Doku: Netzwerkbild mit allen Verbindungen und Ports (`docs/netzwerk.md`), dazu die NetPort-Datei zum Anpassen.
 - Doku: Geräte mit Tuya-WBR3-Modul sprechen ein anderes Protokoll, die Firmware hier passt dort auch nach
   einem Tausch gegen ein ESP32-S3-Board nicht (vorher falsch beschrieben). Verweis auf die Dokumentation in Issue #1.

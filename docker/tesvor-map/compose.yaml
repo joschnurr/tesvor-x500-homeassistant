@@ -4,13 +4,14 @@
 # current.json + archive/ im www-Ordner von Home Assistant an; die Kartenseite bietet dann eine
 # Geräteauswahl (/local/tesvor-map/map.html, iframe-Karte).
 # Konfiguration über .env (Vorlage .env.example): Broker-Adresse und Pfad zum www-Ordner.
+# Das Image wird aus dem Dockerfile hier gebaut und startet ohne Internet.
+# Nach einer Aktualisierung des Repositorys: docker compose up -d --build
 services:
   tesvor-map:
-    image: python:3.12-alpine
+    build: .
+    image: tesvor-map:local
     container_name: tesvor-map
     restart: unless-stopped
-    command: >
-      sh -c "pip install --quiet --no-cache-dir 'paho-mqtt<2' && exec python /app/tesvor_map_writer.py"
     environment:
       TESVOR_MQTT_HOST: ${MQTT_HOST}
       TESVOR_MQTT_PORT: ${MQTT_PORT:-1883}
@@ -23,5 +24,4 @@ services:
       TESVOR_ARCHIVE_KEEP: ${ARCHIVE_KEEP:-30}   # max. Archivkarten, ältere werden gelöscht (0 = unbegrenzt)
       TZ: ${TZ:-Europe/Berlin}
     volumes:
-      - ./app:/app:ro
       - ${HA_WWW_TESVOR}:/data

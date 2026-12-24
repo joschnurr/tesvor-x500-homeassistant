@@ -87,7 +87,7 @@ Firewall: [docs/netzwerk.md](docs/netzwerk.md).
    ESP32-S3-Board ersetzen (empfohlen). Vier Leitungen: 3,3 V, GND, TX, RX.
 2. **Firmware**: Variante aus `esphome/` ins ESPHome-Dashboard laden, `secrets.yaml` nach
    `esphome/secrets.yaml.example` anlegen, kompilieren, flashen ([docs/flashen.md](docs/flashen.md)).
-3. **Karte**: `docker/tesvor-map/` mit `.env` starten, Ziel ist der `www/tesvor-map`-Ordner von
+3. **Karte**: in `docker/tesvor-map/` die `.env` anlegen und `docker compose up -d --build`, Ziel ist der `www/tesvor-map`-Ordner von
    Home Assistant; `app/map.html` dorthin kopieren.
 4. **Home Assistant**: ESPHome-Gerät mit dem API-Schlüssel anlegen, Dateien aus `homeassistant/`
    übernehmen ([homeassistant/README.md](homeassistant/README.md)).

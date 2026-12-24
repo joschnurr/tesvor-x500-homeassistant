@@ -16,10 +16,10 @@ laufen. Der Pfeil zeigt vom Gerät, das die Verbindung aufbaut, zum Ziel.
 | ESPHome-Dashboard | Roboter | 3232/TCP (ESP8266: 8266) | Firmware-Update über WLAN |
 | ESPHome-Dashboard | Roboter | 6053/TCP | Live-Log |
 | ESPHome-Dashboard | Internet | 443/TCP | Bibliotheken beim Kompilieren |
-| `tesvor-map` | Internet | 443/TCP | lädt bei jedem Containerstart `paho-mqtt` von PyPI |
 
-- **Der Roboter selbst braucht kein Internet.** Er lässt sich im Router sperren, solange er
-  MQTT-Broker, Home Assistant und ESPHome-Dashboard erreicht.
+- **Roboter und Karten-Container brauchen im Betrieb kein Internet.** Der Roboter lässt sich im Router
+  sperren, solange er MQTT-Broker, Home Assistant und ESPHome-Dashboard erreicht. Nur das Bauen des
+  Container-Images lädt einmalig aus dem Netz.
 - `tesvor-map` schreibt die Karte als Dateien in den `www`-Ordner von Home Assistant. Das ist keine
   Netzwerkverbindung und fehlt deshalb im Bild, ebenso die UART-Leitung zur Hauptplatine.
 - Liegt der Roboter in einem eigenen WLAN oder VLAN, müssen 6053 und 3232 zum Roboter sowie 1883 vom
