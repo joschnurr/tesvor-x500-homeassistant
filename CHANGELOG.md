@@ -1,7 +1,12 @@
 # Änderungen
 
-## v1.1.1 – 2026-10-27
+## v1.1.1 – 2026-12-24
 
+Karten-Container ohne Internet, MQTT mit Konto, neue Netzwerk-Doku.
+
+- MQTT mit Konto: Alle drei Firmware-Varianten melden sich mit Benutzername und Passwort am Broker an.
+  **Vor dem nächsten Kompilieren `mqtt_username` und `mqtt_password` in der eigenen `secrets.yaml` ergänzen**
+  (Vorlage: `esphome/secrets.yaml.example`), sonst bricht ESPHome mit einem Fehler ab.
 - Karten-Container startet ohne Internet: `paho-mqtt` und der Writer stecken jetzt in einem eigenen Image
   (`docker/tesvor-map/Dockerfile`), vorher wurde das Paket bei jedem Start nachgeladen. **Beim Aktualisieren
   einmal `docker compose up -d --build` ausführen**, auch nach künftigen Änderungen am Writer.
@@ -16,6 +21,8 @@
   ruckte nur kurz an.
 - Saugstärke: Befehle werden quittiert, aber nicht umgesetzt (Hörtest 27.10.2026 ohne Unterschied, kein
   Statusbyte). Aus der vacuum-Vorlage entfernt; die ESPHome-Auswahl bleibt nur für Versuche.
+- README: Abschnitt „Kompatible Geräte"; der Mamibot EXVAC660 läuft laut einem Nutzer unverändert (Issue #3).
+- GitHub prüft bei jeder Änderung die ESPHome-Konfiguration aller drei Varianten und baut das Karten-Image.
 
 ## v1.1.0 – 2026-10-22
 
