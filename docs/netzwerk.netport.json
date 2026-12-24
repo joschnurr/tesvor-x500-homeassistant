@@ -84,7 +84,7 @@
       "name": "Home Assistant",
       "typ": "Server",
       "hostname": "",
-      "bemerkung": "",
+      "bemerkung": "Steuert den Roboter, zeigt die Karte aus dem Ordner www/tesvor-map",
       "x": 400,
       "y": 60,
       "symbol": "server",
@@ -168,7 +168,7 @@
       "name": "tesvor-map",
       "typ": "Container",
       "hostname": "",
-      "bemerkung": "Schreibt die Karte in den www-Ordner von Home Assistant",
+      "bemerkung": "Legt die Karte als Datei in www/tesvor-map von Home Assistant ab",
       "x": 860,
       "y": 260,
       "symbol": "server",
@@ -198,7 +198,7 @@
       "name": "Saugroboter (ESP32-S3)",
       "typ": "ESPHome-Gerät",
       "hostname": "tesvor-x500",
-      "bemerkung": "ESP8266: OTA auf Port 8266",
+      "bemerkung": "Nimmt Befehle an, meldet den Zustand, sendet Pfadpunkte",
       "x": 860,
       "y": 60,
       "symbol": "wlan",
@@ -399,5 +399,10 @@
     "seitlich": true,
     "gruppenAbstand": 80,
     "rahmenRand": 14
+  },
+  "darstellung": {
+    "rahmen": "normal",
+    "linie": "normal",
+    "bemerkung": true
   }
 }
