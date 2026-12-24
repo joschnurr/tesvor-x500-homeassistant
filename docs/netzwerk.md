@@ -20,11 +20,43 @@ laufen. Der Pfeil zeigt vom Gerät, das die Verbindung aufbaut, zum Ziel.
 - **Roboter und Karten-Container brauchen im Betrieb kein Internet.** Der Roboter lässt sich im Router
   sperren, solange er MQTT-Broker, Home Assistant und ESPHome-Dashboard erreicht. Nur das Bauen des
   Container-Images lädt einmalig aus dem Netz.
-- `tesvor-map` schreibt die Karte als Dateien in den `www`-Ordner von Home Assistant. Das ist keine
-  Netzwerkverbindung und fehlt deshalb im Bild, ebenso die UART-Leitung zur Hauptplatine.
 - Liegt der Roboter in einem eigenen WLAN oder VLAN, müssen 6053 und 3232 zum Roboter sowie 1883 vom
   Roboter zum Broker erlaubt sein. Die automatische Erkennung (mDNS) geht meist nicht über Netzgrenzen,
   dann den Roboter in ESPHome und Home Assistant mit fester IP eintragen.
+
+## Wie Befehle und Karte zu Home Assistant kommen
+
+```mermaid
+flowchart LR
+  HP["Hauptplatine<br/>des Roboters"]
+  ESP["ESP im Roboter<br/>(ESPHome)"]
+  HA["Home Assistant"]
+  MQTT["MQTT-Broker"]
+  MAP["tesvor-map"]
+  WWW[("Ordner<br/>www/tesvor-map")]
+  B["Browser / App"]
+
+  HA -- "Befehle, 6053" --> ESP
+  ESP -- "Zustand, Akku, Fehler<br/>(dieselbe Verbindung)" --> HA
+  ESP <-- "UART-Kabel" --> HP
+  ESP -- "Pfadpunkte, 1883" --> MQTT
+  MQTT -- "Pfadpunkte" --> MAP
+  MAP -. "schreibt Dateien" .-> WWW
+  WWW -. "liest Dateien" .-> HA
+  HA -- "Dashboard mit Karte, 8123" --> B
+```
+
+- **Steuerung:** Home Assistant öffnet die Verbindung zum Roboter (ESPHome-API, Port 6053) und hält sie
+  offen. Darüber gehen die Befehle hin und Zustand, Akkustand und Fehler zurück. Der ESP übersetzt sie
+  in das UART-Protokoll der Hauptplatine. MQTT ist dafür nicht nötig.
+- **Karte:** Der Roboter sendet die Pfadpunkte per MQTT. `tesvor-map` macht daraus Dateien
+  (`current.json` und je Fahrt ein Archiv) im Ordner `www/tesvor-map` von Home Assistant. Home Assistant
+  liefert diesen Ordner unter `/local/tesvor-map/` aus, das Dashboard bindet dort `map.html` ein.
+- Zwischen `tesvor-map` und Home Assistant gibt es also **keine Netzwerkverbindung**, nur den gemeinsamen
+  Ordner. Im Netzwerkbild oben steht das deshalb als Bemerkung im Kasten. Laufen beide auf verschiedenen
+  Rechnern, muss der Ordner als Netzlaufwerk eingebunden sein.
+
+Fällt MQTT oder `tesvor-map` aus, lässt sich der Roboter weiter steuern, nur die Karte bleibt stehen.
 
 ## An das eigene Netz anpassen
 
