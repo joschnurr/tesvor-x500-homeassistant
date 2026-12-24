@@ -68,12 +68,17 @@ Roboter-Hauptplatine ──UART 115200──► ESP (ESPHome) ──WLAN──�
                                             └── ESPHome-API ──► Home Assistant ◄───┘ (www/tesvor-map)
 ```
 
+Welche Geräte über welche Ports miteinander sprechen (Beispieladressen), mit Tabelle für die
+Firewall: [docs/netzwerk.md](docs/netzwerk.md).
+
+[![Netzwerkverbindungen](docs/bilder/netzwerk.png)](docs/netzwerk.md)
+
 - `esphome/` – Firmware. `tesvor-x500-esp32s3.yaml` ist die empfohlene Variante (ESP32-S3-Board
   statt Originalmodul). `tesvor-x500-esp8266.yaml` läuft auf dem originalen ESP-12S,
   `tesvor-x500-esp32.yaml` auf einem NodeMCU-ESP32. Parser und Entitäten sind in allen dreien gleich.
 - `docker/tesvor-map/` – Container, der die MQTT-Pfadpunkte in `current.json` und Archive schreibt.
 - `homeassistant/` – Template-`vacuum`, deutsche Klartext-Sensoren, Start-Skript, Dashboard-Sektion.
-- `docs/` – Hardware, Flashen, Protokoll, Betrieb und Fallen.
+- `docs/` – Hardware, Flashen, Protokoll, Netzwerk, Betrieb und Fallen.
 - `tools/` – Kommandozeilen-Helfer für das ESPHome-Dashboard (WebSocket) und ein MQTT-Rohlog.
 
 ## Schnellstart

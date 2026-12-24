@@ -1,0 +1,414 @@
+{
+  "formatVersion": 1,
+  "meta": {
+    "name": "Tesvor X500 ohne Cloud (Beispiel)",
+    "kunde": "",
+    "bearbeiter": "",
+    "datum": "2026-12-24"
+  },
+  "devices": [
+    {
+      "id": "internet",
+      "name": "Internet",
+      "typ": "Extern/Internet",
+      "hostname": "",
+      "bemerkung": "Nur Paketquellen (z. B. PyPI), keine Roboter-Cloud",
+      "x": 1640,
+      "y": 430,
+      "symbol": "cloud",
+      "anschluesse": [
+        {
+          "id": "internet-x1",
+          "name": "X1",
+          "ip": "",
+          "dhcp": false,
+          "maske": null,
+          "gateway": "",
+          "zone": "Internet",
+          "ports": [
+            {
+              "port": 443,
+              "protokoll": "TCP",
+              "bezeichnung": "HTTPS"
+            }
+          ],
+          "ausgangsports": []
+        }
+      ],
+      "ip": "",
+      "dhcp": false,
+      "maske": null,
+      "gateway": "",
+      "zone": "Internet",
+      "ports": [
+        {
+          "port": 443,
+          "protokoll": "TCP",
+          "bezeichnung": "HTTPS"
+        }
+      ],
+      "ausgangsports": []
+    },
+    {
+      "id": "browser",
+      "name": "Browser / App",
+      "typ": "PC / Bediener",
+      "hostname": "mein-pc",
+      "bemerkung": "",
+      "x": 40,
+      "y": 240,
+      "symbol": "pc",
+      "anschluesse": [
+        {
+          "id": "browser-x1",
+          "name": "X1",
+          "ip": "",
+          "dhcp": true,
+          "maske": null,
+          "gateway": "",
+          "zone": "Heimnetz",
+          "ports": [],
+          "ausgangsports": []
+        }
+      ],
+      "ip": "",
+      "dhcp": true,
+      "maske": null,
+      "gateway": "",
+      "zone": "Heimnetz",
+      "ports": [],
+      "ausgangsports": []
+    },
+    {
+      "id": "ha",
+      "name": "Home Assistant",
+      "typ": "Server",
+      "hostname": "",
+      "bemerkung": "",
+      "x": 400,
+      "y": 60,
+      "symbol": "server",
+      "anschluesse": [
+        {
+          "id": "ha-x1",
+          "name": "X1",
+          "ip": "192.0.2.20",
+          "dhcp": false,
+          "maske": 24,
+          "gateway": "",
+          "zone": "Heimnetz",
+          "ports": [
+            {
+              "port": 8123,
+              "protokoll": "TCP",
+              "bezeichnung": "Weboberfläche"
+            }
+          ],
+          "ausgangsports": []
+        }
+      ],
+      "ip": "192.0.2.20",
+      "dhcp": false,
+      "maske": 24,
+      "gateway": "",
+      "zone": "Heimnetz",
+      "ports": [
+        {
+          "port": 8123,
+          "protokoll": "TCP",
+          "bezeichnung": "Weboberfläche"
+        }
+      ],
+      "ausgangsports": []
+    },
+    {
+      "id": "esphome",
+      "name": "ESPHome-Dashboard",
+      "typ": "Server",
+      "hostname": "",
+      "bemerkung": "",
+      "x": 400,
+      "y": 420,
+      "symbol": "server",
+      "anschluesse": [
+        {
+          "id": "esphome-x1",
+          "name": "X1",
+          "ip": "192.0.2.21",
+          "dhcp": false,
+          "maske": 24,
+          "gateway": "",
+          "zone": "Heimnetz",
+          "ports": [
+            {
+              "port": 6052,
+              "protokoll": "TCP",
+              "bezeichnung": "Dashboard"
+            }
+          ],
+          "ausgangsports": []
+        }
+      ],
+      "ip": "192.0.2.21",
+      "dhcp": false,
+      "maske": 24,
+      "gateway": "",
+      "zone": "Heimnetz",
+      "ports": [
+        {
+          "port": 6052,
+          "protokoll": "TCP",
+          "bezeichnung": "Dashboard"
+        }
+      ],
+      "ausgangsports": []
+    },
+    {
+      "id": "karte",
+      "name": "tesvor-map",
+      "typ": "Container",
+      "hostname": "",
+      "bemerkung": "Schreibt die Karte in den www-Ordner von Home Assistant",
+      "x": 860,
+      "y": 260,
+      "symbol": "server",
+      "anschluesse": [
+        {
+          "id": "karte-x1",
+          "name": "X1",
+          "ip": "192.0.2.22",
+          "dhcp": false,
+          "maske": 24,
+          "gateway": "",
+          "zone": "Heimnetz",
+          "ports": [],
+          "ausgangsports": []
+        }
+      ],
+      "ip": "192.0.2.22",
+      "dhcp": false,
+      "maske": 24,
+      "gateway": "",
+      "zone": "Heimnetz",
+      "ports": [],
+      "ausgangsports": []
+    },
+    {
+      "id": "roboter",
+      "name": "Saugroboter (ESP32-S3)",
+      "typ": "ESPHome-Gerät",
+      "hostname": "tesvor-x500",
+      "bemerkung": "ESP8266: OTA auf Port 8266",
+      "x": 860,
+      "y": 60,
+      "symbol": "wlan",
+      "anschluesse": [
+        {
+          "id": "roboter-x1",
+          "name": "X1",
+          "ip": "192.0.2.50",
+          "dhcp": false,
+          "maske": 24,
+          "gateway": "",
+          "zone": "Heimnetz",
+          "ports": [
+            {
+              "port": 6053,
+              "protokoll": "TCP",
+              "bezeichnung": "ESPHome-API"
+            },
+            {
+              "port": 3232,
+              "protokoll": "TCP",
+              "bezeichnung": "OTA-Update"
+            }
+          ],
+          "ausgangsports": []
+        }
+      ],
+      "ip": "192.0.2.50",
+      "dhcp": false,
+      "maske": 24,
+      "gateway": "",
+      "zone": "Heimnetz",
+      "ports": [
+        {
+          "port": 6053,
+          "protokoll": "TCP",
+          "bezeichnung": "ESPHome-API"
+        },
+        {
+          "port": 3232,
+          "protokoll": "TCP",
+          "bezeichnung": "OTA-Update"
+        }
+      ],
+      "ausgangsports": []
+    },
+    {
+      "id": "mqtt",
+      "name": "MQTT-Broker",
+      "typ": "Server",
+      "hostname": "",
+      "bemerkung": "",
+      "x": 1270,
+      "y": 150,
+      "symbol": "datenbank",
+      "anschluesse": [
+        {
+          "id": "mqtt-x1",
+          "name": "X1",
+          "ip": "192.0.2.10",
+          "dhcp": false,
+          "maske": 24,
+          "gateway": "",
+          "zone": "Heimnetz",
+          "ports": [
+            {
+              "port": 1883,
+              "protokoll": "TCP",
+              "bezeichnung": "MQTT"
+            }
+          ],
+          "ausgangsports": []
+        }
+      ],
+      "ip": "192.0.2.10",
+      "dhcp": false,
+      "maske": 24,
+      "gateway": "",
+      "zone": "Heimnetz",
+      "ports": [
+        {
+          "port": 1883,
+          "protokoll": "TCP",
+          "bezeichnung": "MQTT"
+        }
+      ],
+      "ausgangsports": []
+    }
+  ],
+  "connections": [
+    {
+      "id": "v1",
+      "von": "browser",
+      "nach": "ha",
+      "vonAnschluss": "browser-x1",
+      "nachAnschluss": "ha-x1",
+      "port": 8123,
+      "protokoll": "TCP",
+      "zweck": "Bedienung",
+      "bemerkung": "Dashboard mit Karte"
+    },
+    {
+      "id": "v2",
+      "von": "ha",
+      "nach": "roboter",
+      "vonAnschluss": "ha-x1",
+      "nachAnschluss": "roboter-x1",
+      "port": 6053,
+      "protokoll": "TCP",
+      "zweck": "Bedienung",
+      "bemerkung": "Steuerung und Zustand, verschlüsselt"
+    },
+    {
+      "id": "v3",
+      "von": "roboter",
+      "nach": "mqtt",
+      "vonAnschluss": "roboter-x1",
+      "nachAnschluss": "mqtt-x1",
+      "port": 1883,
+      "protokoll": "TCP",
+      "zweck": "Karte",
+      "bemerkung": "Pfadpunkte und Status, tesvor/x500/…"
+    },
+    {
+      "id": "v4",
+      "von": "karte",
+      "nach": "mqtt",
+      "vonAnschluss": "karte-x1",
+      "nachAnschluss": "mqtt-x1",
+      "port": 1883,
+      "protokoll": "TCP",
+      "zweck": "Karte",
+      "bemerkung": "Abonniert tesvor/+/…"
+    },
+    {
+      "id": "v5",
+      "von": "browser",
+      "nach": "esphome",
+      "vonAnschluss": "browser-x1",
+      "nachAnschluss": "esphome-x1",
+      "port": 6052,
+      "protokoll": "TCP",
+      "zweck": "Einrichtung",
+      "bemerkung": "Nur zum Einrichten und Aktualisieren"
+    },
+    {
+      "id": "v6",
+      "von": "esphome",
+      "nach": "roboter",
+      "vonAnschluss": "esphome-x1",
+      "nachAnschluss": "roboter-x1",
+      "port": 3232,
+      "protokoll": "TCP",
+      "zweck": "Einrichtung",
+      "bemerkung": "Firmware über WLAN (ESP8266: Port 8266)"
+    },
+    {
+      "id": "v7",
+      "von": "esphome",
+      "nach": "roboter",
+      "vonAnschluss": "esphome-x1",
+      "nachAnschluss": "roboter-x1",
+      "port": 6053,
+      "protokoll": "TCP",
+      "zweck": "Einrichtung",
+      "bemerkung": "Live-Log"
+    },
+    {
+      "id": "v8",
+      "von": "esphome",
+      "nach": "internet",
+      "vonAnschluss": "esphome-x1",
+      "nachAnschluss": "internet-x1",
+      "port": 443,
+      "protokoll": "TCP",
+      "zweck": "Pakete laden",
+      "bemerkung": "Bibliotheken beim Kompilieren"
+    },
+    {
+      "id": "v9",
+      "von": "karte",
+      "nach": "internet",
+      "vonAnschluss": "karte-x1",
+      "nachAnschluss": "internet-x1",
+      "port": 443,
+      "protokoll": "TCP",
+      "zweck": "Pakete laden",
+      "bemerkung": "paho-mqtt von PyPI beim Containerstart"
+    }
+  ],
+  "zweckFarben": {
+    "Bedienung": "#d1242f",
+    "Einrichtung": "#1a7f37",
+    "Karte": "#0969da",
+    "Pakete laden": "#bc4c00"
+  },
+  "anordnung": {
+    "art": "fluss-lr",
+    "gruppe": "zone",
+    "reihenfolge": {
+      "zone": [],
+      "zweck": []
+    },
+    "rahmen": true,
+    "linien": "schwung",
+    "knick": 24,
+    "radius": 10,
+    "auffaechern": false,
+    "seitlich": true,
+    "gruppenAbstand": 80,
+    "rahmenRand": 14
+  }
+}
