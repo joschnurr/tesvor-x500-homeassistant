@@ -12,7 +12,7 @@
       "name": "Internet",
       "typ": "Extern/Internet",
       "hostname": "",
-      "bemerkung": "Nur Paketquellen (z. B. PyPI), keine Roboter-Cloud",
+      "bemerkung": "Nur Bibliotheken beim Kompilieren, keine Roboter-Cloud",
       "x": 1640,
       "y": 430,
       "symbol": "cloud",
@@ -376,17 +376,6 @@
       "protokoll": "TCP",
       "zweck": "Pakete laden",
       "bemerkung": "Bibliotheken beim Kompilieren"
-    },
-    {
-      "id": "v9",
-      "von": "karte",
-      "nach": "internet",
-      "vonAnschluss": "karte-x1",
-      "nachAnschluss": "internet-x1",
-      "port": 443,
-      "protokoll": "TCP",
-      "zweck": "Pakete laden",
-      "bemerkung": "paho-mqtt von PyPI beim Containerstart"
     }
   ],
   "zweckFarben": {

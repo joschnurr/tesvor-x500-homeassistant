@@ -36,3 +36,7 @@ jobs:
         with:
           python-version: '3.12'
       - run: python -m unittest discover -v tests
+      - name: Image bauen und ohne Netz starten
+        run: |
+          docker build -t tesvor-map:ci docker/tesvor-map
+          docker run --rm --network none tesvor-map:ci python -c "import paho.mqtt.client"
