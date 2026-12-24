@@ -1,5 +1,8 @@
 # Tesvor X500 UART-Protokoll
 
+> Gilt für Geräte mit **ESP-12S**. Steht auf dem Modul **WBR3**, spricht der Roboter ein anderes
+> Protokoll (`55 AA …`), siehe [README](../README.md#variante-mit-tuya-wbr3-modul).
+
 ## Frame-Grundstruktur
 
 Viele Befehle folgen diesem Muster:

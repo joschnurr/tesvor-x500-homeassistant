@@ -1,5 +1,8 @@
 # Hardware
 
+> Gilt für Geräte mit **ESP-12S**. Steht auf dem Modul **WBR3**, spricht der Roboter ein anderes
+> Protokoll (`55 AA …`), siehe [README](../README.md#variante-mit-tuya-wbr3-modul).
+
 ## Was im Roboter steckt
 
 Die WLAN-Anbindung des Tesvor X500 Pro ist ein steckbares Modul: eine kleine Trägerplatine

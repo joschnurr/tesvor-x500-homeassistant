@@ -2,6 +2,8 @@
 
 ## v1.1.1 – 2026-10-27
 
+- Doku: Geräte mit Tuya-WBR3-Modul sprechen ein anderes Protokoll, die Firmware hier passt dort auch nach
+  einem Tausch gegen ein ESP32-S3-Board nicht (vorher falsch beschrieben). Verweis auf die Dokumentation in Issue #1.
 - Karten-Writer: Startet der Container mitten in einer Fahrt neu, wird die Route fortgesetzt (höchstens 1 Stunde alt);
   vorher begann die Karte wieder bei null. Ungültige MQTT-Nachrichten beenden den Writer nicht mehr. Tests unter `tests/`.
 - Richtungstasten: Richtung senden, einstellbare Zeit warten („Richtungsschritt", 0,3–5 s, Standard 1,5 s,
