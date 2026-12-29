@@ -1,6 +1,8 @@
 # Änderungen
 
-## Unveröffentlicht
+## v1.2.0 – 2026-12-29
+
+Neue Variante für Geräte mit Tuya-WBR3-Modul.
 
 - Neue Variante für den Tesvor X500 mit **Tuya-WBR3-Modul** im Ordner `wbr3/`: ESPHome-Firmware für einen
   ESP8266 anstelle des WBR3, eigener Karten-Container mit Fahrtenliste und Zeit-Slider und die
