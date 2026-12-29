@@ -36,7 +36,7 @@ dasselbe UART-Protokoll.
 | Gerät | WLAN-Modul | Stand |
 |---|---|---|
 | Tesvor X500 / X500 Pro | ESP-12S (WeBack) | eigener Umbau, alle drei Varianten |
-| Tesvor X500 | **Tuya WBR3** | **anderes Protokoll**, Firmware aus diesem Repository passt nicht; Umbau auf ESP mit eigener Konfiguration von einem Nutzer bestätigt ([#1](https://github.com/joschnurr/tesvor-x500-homeassistant/issues/1#issuecomment-8007102586)) |
+| Tesvor X500 | **Tuya WBR3** | **anderes Protokoll**, eigene Variante in [`wbr3/`](wbr3/README.md): ESP8266 statt WBR3, von einem Nutzer an seinem Gerät bestätigt, hier nicht nachgeprüft ([#1](https://github.com/joschnurr/tesvor-x500-homeassistant/issues/1)) |
 | Mamibot EXVAC660 | ESP-12S (WeBack) | von einem Nutzer bestätigt: läuft unverändert, Pins, Baudrate und Protokoll identisch ([#3](https://github.com/joschnurr/tesvor-x500-homeassistant/issues/3)) |
 
 Weitere bestätigte Geräte gern als Issue melden.
@@ -44,21 +44,22 @@ Weitere bestätigte Geräte gern als Issue melden.
 ### Variante mit Tuya-WBR3-Modul
 
 Manche X500 tragen auf gleich aussehender Platine ein **Tuya WBR3** (Realtek RTL8720CF) statt des
-ESP-12S. Dort spricht auch die **Hauptplatine ein anderes Protokoll**. Das Modul gegen ein
-ESP32-Board zu tauschen funktioniert, die YAML-Dateien aus `esphome/` passen dann aber nicht.
+ESP-12S. Dort spricht auch die **Hauptplatine ein anderes Protokoll**. Das Modul lässt sich durch
+einen ESP ersetzen, die Dateien aus `esphome/` und `docker/tesvor-map/` passen dann aber nicht.
+Für diese Geräte gibt es den Ordner **[`wbr3/`](wbr3/README.md)**.
 
 | | ESP-12S (WeBack) | WBR3 (Tuya) |
 |---|---|---|
 | Aufdruck auf dem Modul | ESP-12S | WBR3 |
 | Daten vom Roboter (115200 Baud) | `AA 1C 06 …` | `55 AA 03 …` |
-| Protokoll | [docs/protokoll.md](docs/protokoll.md) | Tuya-MCU-Protokoll mit Datenpunkten |
-| ESPHome | Dateien aus `esphome/` | eigene Konfiguration nötig, empfohlen wird dort die Komponente [`tuya`](https://esphome.io/components/tuya.html) |
-| Karte | Routenpunkte, `docker/tesvor-map/` | anderes Format (Raster mit Hindernissen und gereinigter Fläche), der Karten-Container hier passt nicht |
+| Protokoll | [docs/protokoll.md](docs/protokoll.md) | Tuya-MCU-Protokoll mit Datenpunkten, [wbr3/protokoll.md](wbr3/protokoll.md) |
+| ESPHome | Dateien aus `esphome/` | [wbr3/esphome/tesvor-x500-wbr3.yaml](wbr3/esphome/tesvor-x500-wbr3.yaml) (ESP8266) |
+| Karte | Routenpunkte, `docker/tesvor-map/` | Raster mit Hindernissen und gereinigter Fläche, [wbr3/tesvor-map/](wbr3/tesvor-map/) |
 
-Der Nutzer [user98258](https://github.com/user98258) hat seinen X500 mit WBR3 umgebaut und
-Datenpunkte, Startablauf, Kartenformat und das Auslesen des Moduls ausführlich beschrieben:
-**[Kommentar mit Protokoll-Dokumentation in Issue #1](https://github.com/joschnurr/tesvor-x500-homeassistant/issues/1#issuecomment-8007102586)**. Die Angaben stammen von dort und sind
-hier nicht nachgeprüft.
+Firmware, Karte und Protokoll-Dokumentation stammen von [user98258](https://github.com/user98258),
+der seinen X500 mit WBR3 umgebaut hat, und sind mit seiner Erlaubnis unter der MIT-Lizenz übernommen
+([Issue #1](https://github.com/joschnurr/tesvor-x500-homeassistant/issues/1)). Am Gerät geprüft hat sie
+der Autor; hier im Repository sind sie nicht nachgeprüft.
 
 ## Aufbau
 
@@ -80,6 +81,7 @@ Firewall: [docs/netzwerk.md](docs/netzwerk.md).
 - `homeassistant/` – Template-`vacuum`, deutsche Klartext-Sensoren, Start-Skript, Dashboard-Sektion.
 - `docs/` – Hardware, Flashen, Protokoll, Netzwerk, Betrieb und Fallen.
 - `tools/` – Kommandozeilen-Helfer für das ESPHome-Dashboard (WebSocket) und ein MQTT-Rohlog.
+- `wbr3/` – eigene Variante für Geräte mit Tuya-WBR3-Modul: Firmware, Karte und Protokoll.
 
 ## Schnellstart
 
@@ -124,4 +126,6 @@ Alles ist auf mehrere Geräte ausgelegt, ohne dass sich etwas in die Quere kommt
 Eigene Teile: MIT ([LICENSE](LICENSE)). Parser-Lambda, Protokoll, Karten-Writer und Kartenseite
 stammen von hannes813 (MIT, [LICENSE-upstream](LICENSE-upstream)) und wurden hier angepasst und
 erweitert (Zustand 0x07, deutsche Optionen, umschaltbarer Logger, Archiv-Begrenzung).
+Der Ordner `wbr3/` stammt von [user98258](https://github.com/user98258) (MIT, siehe
+[Issue #1](https://github.com/joschnurr/tesvor-x500-homeassistant/issues/1)).
 Reverse Engineering und Flashen auf eigene Gefahr.

@@ -1,5 +1,13 @@
 # Änderungen
 
+## Unveröffentlicht
+
+- Neue Variante für den Tesvor X500 mit **Tuya-WBR3-Modul** im Ordner `wbr3/`: ESPHome-Firmware für einen
+  ESP8266 anstelle des WBR3, eigener Karten-Container mit Fahrtenliste und Zeit-Slider und die
+  Protokoll-Dokumentation. Beitrag von user98258 unter der MIT-Lizenz (Issue #1), an seinem Gerät geprüft,
+  hier nicht nachgeprüft. Für bestehende Installationen mit ESP-12S ändert sich nichts.
+- GitHub prüft auch die WBR3-Firmware und baut den zweiten Karten-Container; Tests für dessen Writer unter `tests/`.
+
 ## v1.1.1 – 2026-12-24
 
 Karten-Container ohne Internet, MQTT mit Konto, neue Netzwerk-Doku.

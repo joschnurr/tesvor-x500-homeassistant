@@ -1,0 +1,26 @@
+# Karten-Writer für den Tesvor X500 mit WBR3-Modul (Firmware wbr3/esphome/tesvor-x500-wbr3.yaml).
+# Die Firmware reicht die Kartenpakete des Roboters roh weiter (<präfix>/map/raw) und meldet die
+# Datenpunkte unter <präfix>/dp/<nr>. Der Writer macht daraus index.json und runs/*.json im
+# www-Ordner von Home Assistant; app/map.html zeigt sie an (/local/tesvor-map-wbr3/map.html).
+# Ein Container je Roboter: für einen zweiten Roboter den Ordner kopieren und in dessen .env
+# CONTAINER_NAME, TOPIC_PREFIX und HA_WWW_TESVOR ändern.
+# Das Image wird aus dem Dockerfile hier gebaut und startet ohne Internet.
+# Nach einer Aktualisierung des Repositorys: docker compose up -d --build
+services:
+  tesvor-map-wbr3:
+    build: .
+    image: tesvor-map-wbr3:local
+    container_name: ${CONTAINER_NAME:-tesvor-map-wbr3}
+    restart: unless-stopped
+    environment:
+      TESVOR_MQTT_HOST: ${MQTT_HOST}
+      TESVOR_MQTT_PORT: ${MQTT_PORT:-1883}
+      TESVOR_MQTT_USER: ${MQTT_USER:-}
+      TESVOR_MQTT_PASSWORD: ${MQTT_PASSWORD:-}
+      TESVOR_TOPIC_PREFIX: ${TOPIC_PREFIX:-tesvor/x500}   # wie topic_prefix in der Firmware
+      TESVOR_MAP_DIR: /data
+      TESVOR_KEEP_RUNS: ${KEEP_RUNS:-30}       # max. gespeicherte Fahrten (0 = unbegrenzt)
+      TESVOR_MIN_PACKETS: ${MIN_PACKETS:-5}    # kürzere Fahrten werden verworfen
+      TZ: ${TZ:-Europe/Berlin}
+    volumes:
+      - ${HA_WWW_TESVOR}:/data

@@ -1,4 +1,4 @@
-# Prüft bei jedem Push und Pull Request, ob alle drei Firmware-Varianten gültige
+# Prüft bei jedem Push und Pull Request, ob alle drei Firmware-Varianten und die WBR3-Variante gültige
 # ESPHome-Konfigurationen sind (esphome config – ohne zu kompilieren). Die Zugangsdaten kommen
 # aus secrets.yaml.example; der API-Schlüssel wird für den Lauf zufällig erzeugt.
 name: ESPHome-Konfiguration prüfen
@@ -13,19 +13,22 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        datei: [tesvor-x500-esp32s3.yaml, tesvor-x500-esp32.yaml, tesvor-x500-esp8266.yaml]
+        datei:
+          - esphome/tesvor-x500-esp32s3.yaml
+          - esphome/tesvor-x500-esp32.yaml
+          - esphome/tesvor-x500-esp8266.yaml
+          - wbr3/esphome/tesvor-x500-wbr3.yaml
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
       - run: pip install esphome
-      - name: secrets.yaml aus der Vorlage
-        working-directory: esphome
+      - name: secrets.yaml aus der Vorlage (neben der geprüften Datei)
         run: |
-          sed "s|^tesvor_api_key: .*|tesvor_api_key: \"$(openssl rand -base64 32)\"|" secrets.yaml.example > secrets.yaml
+          sed "s|^tesvor_api_key: .*|tesvor_api_key: \"$(openssl rand -base64 32)\"|" esphome/secrets.yaml.example \
+            > "$(dirname "${{ matrix.datei }}")/secrets.yaml"
       - name: esphome config ${{ matrix.datei }}
-        working-directory: esphome
         run: esphome config ${{ matrix.datei }} > /dev/null
 
   karten-writer:
@@ -40,3 +43,6 @@ jobs:
         run: |
           docker build -t tesvor-map:ci docker/tesvor-map
           docker run --rm --network none tesvor-map:ci python -c "import paho.mqtt.client"
+          docker build -t tesvor-map-wbr3:ci wbr3/tesvor-map
+          docker run --rm --network none tesvor-map-wbr3:ci python -c "import paho.mqtt.client"
+          docker run --rm --network none tesvor-map-wbr3:ci python /app/tesvor_map_writer.py --help > /dev/null

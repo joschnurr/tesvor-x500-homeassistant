@@ -1,7 +1,7 @@
 # Hardware
 
 > Gilt für Geräte mit **ESP-12S**. Steht auf dem Modul **WBR3**, spricht der Roboter ein anderes
-> Protokoll (`55 AA …`), siehe [README](../README.md#variante-mit-tuya-wbr3-modul).
+> Protokoll (`55 AA …`), siehe [wbr3/README.md](../wbr3/README.md).
 
 ## Was im Roboter steckt
 
