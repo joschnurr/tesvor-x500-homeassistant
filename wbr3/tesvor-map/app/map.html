@@ -1,0 +1,646 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Tesvor X500 – Fahrten</title>
+<style>
+  :root {
+    --bg: #101317;
+    --panel: #181c22;
+    --panel-2: #20262e;
+    --line: rgba(255, 255, 255, .09);
+    --text: #e9edf2;
+    --muted: #97a2ae;
+    --cleaned: rgba(66, 140, 214, .55);
+    --wall: #d3d9e1;
+    --path: rgba(245, 166, 35, .35);
+    --path-recent: #f5a623;
+    --robot: #ff5d73;
+    --station: #3ecf8e;
+    --s-clean: #428cd6;
+    --s-return: #f5a623;
+    --s-charge: #3ecf8e;
+    --s-idle: #59636e;
+    --s-manual: #a78bfa;
+    --accent: #428cd6;
+  }
+  @media (prefers-color-scheme: light) {
+    :root {
+      --bg: #f4f6f8;
+      --panel: #ffffff;
+      --panel-2: #eef1f4;
+      --line: rgba(0, 0, 0, .09);
+      --text: #1b2128;
+      --muted: #5f6b77;
+      --cleaned: rgba(66, 140, 214, .38);
+      --wall: #3a434d;
+      --path: rgba(214, 133, 10, .35);
+      --path-recent: #d6850a;
+      --robot: #e0364f;
+      --station: #1e9e64;
+      --s-idle: #b5bdc6;
+    }
+  }
+
+  * { box-sizing: border-box; }
+  html, body { height: 100%; }
+  body {
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    background: var(--bg);
+    color: var(--text);
+    font: 14px/1.35 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    overflow: hidden;
+  }
+
+  header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 12px;
+    background: var(--panel);
+    border-bottom: 1px solid var(--line);
+  }
+  header h1 { font-size: 16px; font-weight: 600; margin: 0; white-space: nowrap; }
+  body.compact header { display: none; }
+
+  select, button {
+    font: inherit;
+    color: var(--text);
+    background: var(--panel-2);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 6px 10px;
+    min-width: 0;
+  }
+  button { cursor: pointer; }
+  button:hover, select:hover { border-color: var(--muted); }
+  #runSelect { flex: 1 1 auto; max-width: 460px; }
+
+  .live {
+    display: none;
+    align-items: center;
+    gap: 6px;
+    color: var(--muted);
+    font-size: 13px;
+    white-space: nowrap;
+  }
+  .live::before {
+    content: "";
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: var(--s-charge);
+    animation: pulse 1.6s infinite;
+  }
+  body.is-live .live { display: inline-flex; }
+  @keyframes pulse { 50% { opacity: .25; } }
+
+  main { flex: 1 1 auto; min-height: 0; position: relative; }
+  canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  #empty {
+    position: absolute; inset: 0;
+    display: none; align-items: center; justify-content: center;
+    color: var(--muted); text-align: center; padding: 20px;
+  }
+  body.no-data #empty { display: flex; }
+
+  .legend {
+    position: absolute; top: 8px; right: 10px;
+    display: flex; gap: 12px; flex-wrap: wrap; justify-content: flex-end;
+    font-size: 12px; color: var(--muted);
+    pointer-events: none;
+  }
+  .legend span { display: inline-flex; align-items: center; gap: 5px; }
+  .legend i { display: inline-block; width: 11px; height: 11px; border-radius: 2px; }
+
+  #stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(108px, 1fr));
+    gap: 1px;
+    background: var(--line);
+    border-top: 1px solid var(--line);
+  }
+  .stat { background: var(--panel); padding: 6px 12px; min-width: 0; }
+  .stat .k { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
+  .stat .v { font-size: 16px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-variant-numeric: tabular-nums; }
+
+  #controls {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 12px 10px;
+    background: var(--panel);
+    border-top: 1px solid var(--line);
+  }
+  #playBtn { width: 40px; height: 34px; padding: 0; font-size: 15px; }
+  .track { position: relative; flex: 1 1 auto; height: 34px; }
+  #band {
+    position: absolute; left: 0; right: 0; top: 23px; height: 5px;
+    border-radius: 3px; overflow: hidden; background: var(--panel-2);
+  }
+  #band div { position: absolute; top: 0; bottom: 0; }
+  #slider {
+    position: absolute; left: 0; right: 0; top: 2px; width: 100%;
+    margin: 0; accent-color: var(--accent); cursor: pointer;
+  }
+  #timeLabel { font-variant-numeric: tabular-nums; color: var(--muted); white-space: nowrap; min-width: 92px; text-align: right; }
+
+  @media (max-width: 560px) {
+    header { flex-wrap: wrap; }
+    header h1 { display: none; }
+    #timeLabel { min-width: 0; }
+    .legend { display: none; }
+  }
+</style>
+</head>
+<body class="no-data">
+<header>
+  <h1>Tesvor X500</h1>
+  <select id="runSelect" title="Fahrt auswählen"></select>
+  <span class="live" title="Die Fahrt läuft gerade, die Karte aktualisiert sich selbst">live</span>
+  <button id="rotateBtn" type="button" title="Karte um 90° drehen">⟳ 90°</button>
+  <button id="reloadBtn" type="button" title="Neu laden">Neu laden</button>
+</header>
+
+<main>
+  <canvas id="map"></canvas>
+  <div class="legend">
+    <span><i style="background:var(--cleaned)"></i>gereinigt</span>
+    <span><i style="background:var(--wall)"></i>Wand/Hindernis</span>
+    <span><i style="background:var(--path-recent)"></i>Weg</span>
+    <span><i style="background:var(--robot);border-radius:50%"></i>Roboter</span>
+    <span><i style="background:var(--station)"></i>Station</span>
+  </div>
+  <div id="empty">Noch keine Fahrt aufgezeichnet.<br>Der Writer legt die Daten an, sobald der Roboter Kartenpakete schickt.</div>
+</main>
+
+<div id="stats">
+  <div class="stat"><div class="k">Uhrzeit</div><div class="v" id="sClock">–</div></div>
+  <div class="stat"><div class="k">Zustand</div><div class="v" id="sStatus">–</div></div>
+  <div class="stat"><div class="k">Fläche</div><div class="v" id="sArea">–</div></div>
+  <div class="stat"><div class="k">Reinigungszeit</div><div class="v" id="sTime">–</div></div>
+  <div class="stat"><div class="k">Akku</div><div class="v" id="sBattery">–</div></div>
+  <div class="stat"><div class="k">Saugstärke</div><div class="v" id="sSuction">–</div></div>
+</div>
+
+<div id="controls">
+  <button id="playBtn" type="button" title="Abspielen (Leertaste)">▶</button>
+  <div class="track">
+    <div id="band"></div>
+    <input id="slider" type="range" min="0" max="0" step="100" value="0" aria-label="Zeitpunkt der Fahrt">
+  </div>
+  <span id="timeLabel">0:00 / 0:00</span>
+  <select id="speedSelect" title="Abspielgeschwindigkeit">
+    <option value="1">1×</option>
+    <option value="5">5×</option>
+    <option value="20" selected>20×</option>
+    <option value="60">60×</option>
+    <option value="200">200×</option>
+  </select>
+</div>
+
+<script>
+"use strict";
+// Beitrag von user98258 (GitHub), MIT-Lizenz, siehe Issue #1 des Repositorys.
+// Daten: index.json und runs/*.json vom tesvor_map_writer.py (gleicher Ordner wie diese Seite).
+// Kartenformat: wbr3/protokoll.md, Abschnitt 5.11. Punkte sind Rasterzellen (≈ 20 cm),
+// Typ 0 = Roboterposition, 1 = Wand/Hindernis, 2 = gereinigt, 3 = Roboter auf der Station.
+
+const CELL_M = 0.2;
+const STATUS = {
+  0: ["Standby", "--s-idle"], 1: ["reinigt", "--s-clean"], 2: ["Wischen", "--s-clean"],
+  3: ["Kantenreinigung", "--s-clean"], 4: ["Rückfahrt", "--s-return"], 5: ["lädt", "--s-charge"],
+  6: ["Spot-Reinigung", "--s-clean"], 7: ["Handsteuerung", "--s-manual"],
+};
+const MODES = { 1: "Smart", 2: "Kante", 3: "Wischen", 4: "Spot", 5: "Heimfahrt" };
+const SUCTION = { 0: "Maximal", 1: "Normal", 2: "Normal 2", 3: "Stark", 4: "aus" };
+const LATEST = "__latest__";
+const POLL_MS = 4000;
+
+const $ = id => document.getElementById(id);
+const canvas = $("map"), ctx = canvas.getContext("2d");
+const runSelect = $("runSelect"), slider = $("slider"), playBtn = $("playBtn");
+const params = new URLSearchParams(location.search);
+if (params.has("compact")) document.body.classList.add("compact");
+if (params.get("speed")) $("speedSelect").value = params.get("speed");
+
+let index = null;          // index.json
+let run = null;            // geladene Fahrt
+let runFile = null;        // Pfad der geladenen Fahrt
+let selection = params.get("run") || LATEST;
+let rotation = Number(localStorage.getItem("tesvorMapRotation") || 0);
+let tNow = 0, tMax = 0;
+let playing = false, lastFrame = 0;
+let followEnd = true;      // bei laufender Fahrt am Ende bleiben
+let geo = null;            // Maßstab und Ausschnitt (aus der ganzen Fahrt, damit nichts springt)
+let replay = null;         // Zustand der Karte bis tNow
+let colors = {};
+
+// ------------------------------------------------------------------ Hilfen
+function readColors() {
+  const cs = getComputedStyle(document.documentElement);
+  for (const k of ["cleaned", "wall", "path", "path-recent", "robot", "station", "muted", "text", "bg", "line"]) {
+    colors[k] = cs.getPropertyValue("--" + k).trim();
+  }
+}
+
+function fmtDur(ms) {
+  const s = Math.max(0, Math.round(ms / 1000));
+  const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), sec = s % 60;
+  return (h ? `${h}:${String(m).padStart(2, "0")}` : `${m}`) + `:${String(sec).padStart(2, "0")}`;
+}
+
+function fmtClock(date) {
+  return date.toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+}
+
+function runLabel(r) {
+  const d = new Date(r.started);
+  const day = d.toLocaleDateString("de-DE", { weekday: "short", day: "2-digit", month: "2-digit" });
+  const time = d.toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" });
+  const parts = [`${day} ${time}`];
+  const mins = r.clean_time ?? Math.round((r.duration_s || 0) / 60);
+  parts.push(`${mins} min`);
+  if (r.area != null) parts.push(`${(r.area / 10).toLocaleString("de-DE", { maximumFractionDigits: 1 })} m²`);
+  const modes = (r.modes || []).map(m => MODES[m] || m).join("/");
+  if (modes) parts.push(modes);
+  return parts.join(" · ");
+}
+
+async function getJson(url) {
+  const res = await fetch(url + (url.includes("?") ? "&" : "?") + "ts=" + Date.now(), { cache: "no-store" });
+  if (!res.ok) throw new Error(`${url}: ${res.status}`);
+  return res.json();
+}
+
+// ------------------------------------------------------------------ Laden
+async function loadIndex() {
+  index = await getJson("index.json");
+  const runs = index.runs || [];
+  const keep = selection;
+  runSelect.innerHTML = "";
+  const latest = new Option("Neueste Fahrt", LATEST);
+  runSelect.add(latest);
+  for (const r of runs) runSelect.add(new Option(runLabel(r), r.file));
+  runSelect.value = [...runSelect.options].some(o => o.value === keep) ? keep : LATEST;
+  selection = runSelect.value;
+  return runs;
+}
+
+function selectedEntry() {
+  const runs = (index && index.runs) || [];
+  if (!runs.length) return null;
+  return selection === LATEST ? runs[0] : runs.find(r => r.file === selection) || null;
+}
+
+async function loadRun(force = false) {
+  const entry = selectedEntry();
+  document.body.classList.toggle("no-data", !entry);
+  if (!entry) { run = null; draw(); return; }
+  const changed = entry.file !== runFile;
+  if (!force && !changed && run && run.updated === entry.updated && run.closed === entry.closed) {
+    updateLive(entry);
+    return;
+  }
+  const data = await getJson(entry.file);
+  const atEnd = tNow >= tMax - 1500;
+  run = data;
+  runFile = entry.file;
+  prepareRun();
+  if (changed) {
+    tNow = tMax;              // erst die fertige Karte zeigen, dann mit dem Slider zurückgehen
+    followEnd = true;
+  } else if (followEnd && atEnd) {
+    tNow = tMax;
+  }
+  updateLive(entry);
+  render();
+}
+
+function updateLive(entry) {
+  const live = selection === LATEST && entry && !entry.closed && !entry.ended;
+  document.body.classList.toggle("is-live", !!live);
+}
+
+async function refresh(force = false) {
+  try {
+    await loadIndex();
+    await loadRun(force);
+  } catch (e) {
+    console.warn(e);
+    if (!run) {
+      document.body.classList.add("no-data");
+      $("empty").textContent = "Keine Daten gefunden (index.json). Läuft der Writer und schreibt er in diesen Ordner?";
+    }
+  }
+}
+
+// ------------------------------------------------------------------ Aufbereitung
+function prepareRun() {
+  const packets = (run.packets || []).slice().sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+  run.packets = packets;
+  const events = (run.events || []).slice().sort((a, b) => a[0] - b[0]);
+  run.events = events;
+  tMax = Math.max(0, ...packets.map(p => p[0]), ...events.map(e => e[0]));
+
+  // Ausschnitt über die ganze Fahrt bestimmen
+  let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+  run.station = null;
+  run.start = null;
+  for (const [, , pts] of packets) {
+    for (let i = 0; i + 2 < pts.length; i += 3) {
+      const x = pts[i], y = pts[i + 1], t = pts[i + 2];
+      minX = Math.min(minX, x); maxX = Math.max(maxX, x);
+      minY = Math.min(minY, y); maxY = Math.max(maxY, y);
+      if (t === 3) run.station = [x, y];
+      if ((t === 0 || t === 3) && !run.start) run.start = [x, y];
+    }
+  }
+  run.bounds = isFinite(minX) ? { minX, maxX, minY, maxY } : null;
+  buildBand();
+  slider.max = String(tMax);
+  replay = null;
+}
+
+// Zustand der Karte bis tNow; läuft inkrementell weiter, solange die Zeit vorwärts geht
+function replayTo(t) {
+  if (!replay || t < replay.t) {
+    replay = { t: -1, i: 0, cells: new Map(), path: [], packets: 0 };
+  }
+  const packets = run.packets;
+  while (replay.i < packets.length && packets[replay.i][0] <= t) {
+    const [pt, , pts] = packets[replay.i++];
+    replay.packets++;
+    for (let k = 0; k + 2 < pts.length; k += 3) {
+      const x = pts[k], y = pts[k + 1], type = pts[k + 2];
+      if (type === 0 || type === 3) replay.path.push([x, y, pt, type]);
+      else replay.cells.set(x * 256 + y, type);
+    }
+  }
+  replay.t = t;
+  return replay;
+}
+
+function valueAt(kind, t) {
+  let v = null;
+  for (const [et, k, val] of run.events) {
+    if (et > t) break;
+    if (k === kind) v = val;
+  }
+  return v;
+}
+
+function buildBand() {
+  const band = $("band");
+  band.innerHTML = "";
+  if (!tMax) return;
+  const changes = run.events.filter(e => e[1] === "status");
+  for (let i = 0; i < changes.length; i++) {
+    const start = changes[i][0];
+    const end = i + 1 < changes.length ? changes[i + 1][0] : tMax;
+    if (end <= start) continue;
+    const st = STATUS[changes[i][2]];
+    const div = document.createElement("div");
+    div.style.left = (start / tMax * 100) + "%";
+    div.style.width = ((end - start) / tMax * 100) + "%";
+    div.style.background = `var(${st ? st[1] : "--s-idle"})`;
+    div.title = st ? st[0] : `Zustand ${changes[i][2]}`;
+    band.appendChild(div);
+  }
+}
+
+// ------------------------------------------------------------------ Zeichnen
+function rot(x, y) {
+  switch (rotation) {          // Rasterkoordinaten → (u, v), v wächst nach oben
+    case 90: return [y, -x];
+    case 180: return [-x, -y];
+    case 270: return [-y, x];
+    default: return [x, y];
+  }
+}
+
+function computeGeo(w, h) {
+  const b = run.bounds;
+  const corners = [rot(b.minX, b.minY), rot(b.maxX, b.maxY)];
+  const minU = Math.min(corners[0][0], corners[1][0]), maxU = Math.max(corners[0][0], corners[1][0]);
+  const minV = Math.min(corners[0][1], corners[1][1]), maxV = Math.max(corners[0][1], corners[1][1]);
+  const pad = 16, top = 30;
+  const s = Math.max(2, Math.min((w - 2 * pad) / (maxU - minU + 1), (h - pad - top) / (maxV - minV + 1)));
+  const ox = (w - (maxU - minU + 1) * s) / 2;
+  const oy = top + (h - top - pad - (maxV - minV + 1) * s) / 2;
+  return { s, ox, oy, minU, maxV };
+}
+
+// linke obere Ecke der Zelle (x, y) in Pixeln
+function cellPos(x, y) {
+  const [u, v] = rot(x, y);
+  return [geo.ox + (u - geo.minU) * geo.s, geo.oy + (geo.maxV - v) * geo.s];
+}
+
+function cellRect(x, y) {
+  const [px, py] = cellPos(x, y);
+  const x0 = Math.round(px), y0 = Math.round(py);
+  return [x0, y0, Math.round(px + geo.s) - x0, Math.round(py + geo.s) - y0];
+}
+
+function centre(x, y) {
+  const [px, py] = cellPos(x, y);
+  return [px + geo.s / 2, py + geo.s / 2];
+}
+
+function draw() {
+  const dpr = window.devicePixelRatio || 1;
+  const rect = canvas.getBoundingClientRect();
+  canvas.width = Math.max(1, Math.round(rect.width * dpr));
+  canvas.height = Math.max(1, Math.round(rect.height * dpr));
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, rect.width, rect.height);
+  if (!run || !run.bounds) return;
+
+  geo = computeGeo(rect.width, rect.height);
+  const st = replayTo(tNow);
+  const s = geo.s;
+
+  // Zellen: gereinigt, dann Wände
+  ctx.fillStyle = colors.cleaned;
+  for (const [key, type] of st.cells) {
+    if (type === 2) ctx.fillRect(...cellRect(Math.floor(key / 256), key % 256));
+  }
+  ctx.fillStyle = colors.wall;
+  for (const [key, type] of st.cells) {
+    if (type === 1) ctx.fillRect(...cellRect(Math.floor(key / 256), key % 256));
+  }
+
+  // Weg: ganze Strecke gedämpft, die letzte Minute kräftig
+  const path = st.path;
+  if (path.length > 1) {
+    ctx.lineJoin = ctx.lineCap = "round";
+    ctx.lineWidth = Math.max(1.5, s * 0.16);
+    ctx.strokeStyle = colors.path;
+    ctx.beginPath();
+    path.forEach(([x, y], i) => { const [cx, cy] = centre(x, y); i ? ctx.lineTo(cx, cy) : ctx.moveTo(cx, cy); });
+    ctx.stroke();
+    let from = path.length - 1;
+    while (from > 0 && path[from - 1][2] >= tNow - 60000) from--;
+    if (from < path.length - 1) {
+      ctx.strokeStyle = colors["path-recent"];
+      ctx.lineWidth = Math.max(2, s * 0.22);
+      ctx.beginPath();
+      for (let i = from; i < path.length; i++) {
+        const [cx, cy] = centre(path[i][0], path[i][1]);
+        i === from ? ctx.moveTo(cx, cy) : ctx.lineTo(cx, cy);
+      }
+      ctx.stroke();
+    }
+  }
+
+  // Station (bekannt, sobald der Roboter darauf steht) und Startpunkt
+  if (run.station) drawStation(...centre(...run.station), s);
+  if (run.start && (!run.station || run.start[0] !== run.station[0] || run.start[1] !== run.station[1])) {
+    const [cx, cy] = centre(...run.start);
+    ctx.strokeStyle = colors.station;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.arc(cx, cy, Math.max(4, s * 0.45), 0, Math.PI * 2);
+    ctx.stroke();
+  }
+
+  // Roboter mit Fahrtrichtung
+  if (path.length) {
+    const [x, y] = path[path.length - 1];
+    const [cx, cy] = centre(x, y);
+    let dir = null;
+    for (let i = path.length - 2; i >= 0 && dir === null; i--) {
+      const [px, py] = centre(path[i][0], path[i][1]);
+      if (px !== cx || py !== cy) dir = Math.atan2(cy - py, cx - px);
+    }
+    const r = Math.max(6, s * 0.82);   // Roboter ≈ 33 cm, Zelle ≈ 20 cm
+    ctx.fillStyle = colors.robot;
+    ctx.strokeStyle = colors.bg;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.arc(cx, cy, r, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    if (dir !== null) {
+      ctx.strokeStyle = colors.bg;
+      ctx.lineWidth = Math.max(2, r * 0.22);
+      ctx.beginPath();
+      ctx.moveTo(cx, cy);
+      ctx.lineTo(cx + Math.cos(dir) * r * 0.75, cy + Math.sin(dir) * r * 0.75);
+      ctx.stroke();
+    }
+  }
+
+  drawScale(rect.height);
+}
+
+function drawStation(cx, cy, s) {
+  const w = Math.max(10, s * 1.2), h = Math.max(7, s * 0.7);
+  ctx.fillStyle = colors.station;
+  ctx.beginPath();
+  ctx.roundRect ? ctx.roundRect(cx - w / 2, cy - h / 2, w, h, 3) : ctx.rect(cx - w / 2, cy - h / 2, w, h);
+  ctx.fill();
+}
+
+function drawScale(h) {
+  const px = geo.s / CELL_M;   // Pixel pro Meter
+  const len = px >= 40 ? 1 : 2;
+  const x = 14, y = h - 14;
+  ctx.strokeStyle = colors.muted;
+  ctx.fillStyle = colors.muted;
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(x, y - 5); ctx.lineTo(x, y); ctx.lineTo(x + px * len, y); ctx.lineTo(x + px * len, y - 5);
+  ctx.stroke();
+  ctx.font = "12px system-ui, sans-serif";
+  ctx.fillText(`${len} m`, x + 4, y - 7);
+}
+
+function setText(id, text) { $(id).textContent = text; }
+
+function render() {
+  slider.value = String(tNow);
+  setText("timeLabel", `${fmtDur(tNow)} / ${fmtDur(tMax)}`);
+  if (run) {
+    const t0 = new Date(run.started).getTime();
+    setText("sClock", fmtClock(new Date(t0 + tNow)));
+    const st = valueAt("status", tNow);
+    setText("sStatus", st == null ? "–" : (STATUS[st] ? STATUS[st][0] : `Zustand ${st}`));
+    const area = valueAt("area", tNow);
+    setText("sArea", area == null ? "–" : `${(area / 10).toLocaleString("de-DE", { minimumFractionDigits: 1, maximumFractionDigits: 1 })} m²`);
+    const ct = valueAt("clean_time", tNow);
+    setText("sTime", ct == null ? "–" : `${ct} min`);
+    const bat = valueAt("battery", tNow);
+    setText("sBattery", bat == null ? "–" : `${bat} %`);
+    const su = valueAt("suction", tNow);
+    setText("sSuction", su == null ? "–" : (SUCTION[su] ?? su));
+  }
+  draw();
+}
+
+// ------------------------------------------------------------------ Abspielen
+function setPlaying(on) {
+  playing = on && tMax > 0;
+  playBtn.textContent = playing ? "❚❚" : "▶";
+  playBtn.title = playing ? "Anhalten (Leertaste)" : "Abspielen (Leertaste)";
+  if (playing) {
+    if (tNow >= tMax) tNow = 0;
+    followEnd = false;
+    lastFrame = performance.now();
+    requestAnimationFrame(step);
+  }
+}
+
+function step(now) {
+  if (!playing) return;
+  const speed = Number($("speedSelect").value) || 20;
+  tNow = Math.min(tMax, tNow + (now - lastFrame) * speed);
+  lastFrame = now;
+  render();
+  if (tNow >= tMax) { setPlaying(false); followEnd = true; return; }
+  requestAnimationFrame(step);
+}
+
+function seek(t) {
+  tNow = Math.max(0, Math.min(tMax, t));
+  followEnd = tNow >= tMax;
+  render();
+}
+
+// ------------------------------------------------------------------ Bedienung
+playBtn.addEventListener("click", () => setPlaying(!playing));
+slider.addEventListener("input", () => seek(Number(slider.value)));
+runSelect.addEventListener("change", async () => {
+  selection = runSelect.value;
+  setPlaying(false);
+  const url = new URL(location.href);
+  if (selection === LATEST) url.searchParams.delete("run"); else url.searchParams.set("run", selection);
+  history.replaceState(null, "", url);
+  await loadRun(true);
+});
+$("reloadBtn").addEventListener("click", () => refresh(true));
+$("rotateBtn").addEventListener("click", () => {
+  rotation = (rotation + 90) % 360;
+  localStorage.setItem("tesvorMapRotation", String(rotation));
+  render();
+});
+document.addEventListener("keydown", e => {
+  if (e.target.tagName === "SELECT") return;
+  if (e.key === " ") { e.preventDefault(); setPlaying(!playing); }
+  else if (e.key === "ArrowRight") { e.preventDefault(); seek(tNow + (e.shiftKey ? 60000 : 10000)); }
+  else if (e.key === "ArrowLeft") { e.preventDefault(); seek(tNow - (e.shiftKey ? 60000 : 10000)); }
+  else if (e.key === "Home") seek(0);
+  else if (e.key === "End") seek(tMax);
+});
+matchMedia("(prefers-color-scheme: light)").addEventListener("change", () => { readColors(); render(); });
+new ResizeObserver(() => render()).observe(document.querySelector("main"));
+
+readColors();
+refresh(true);
+setInterval(() => { if (!playing) refresh(false); }, POLL_MS);
+</script>
+</body>
+</html>

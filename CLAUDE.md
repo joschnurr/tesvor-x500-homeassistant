@@ -9,7 +9,8 @@ ESPHome-Firmware für den Saugroboter, ein Docker-Container für die Karte und V
     docker build -t tesvor-map:test docker/tesvor-map
     cd esphome && esphome config tesvor-x500-esp32s3.yaml       # braucht secrets.yaml aus der Vorlage
 
-Die CI prüft bei jedem Push und Pull Request alle drei Firmware-Varianten, den Writer und das Image.
+Die CI prüft bei jedem Push und Pull Request alle drei Firmware-Varianten und die WBR3-Firmware, beide Writer
+und beide Images.
 
 ## Aufbau
 
@@ -18,6 +19,9 @@ Die CI prüft bei jedem Push und Pull Request alle drei Firmware-Varianten, den 
 - `homeassistant/`: Vorlagen, Skript und Dashboard.
 - `docs/`: `protokoll.md` (UART), `hardware.md`, `flashen.md`, `betrieb.md`, `netzwerk.md`.
 - `tools/`: Hilfsskripte für Protokollanalyse und ESPHome-Dashboard.
+- `wbr3/`: eigene Variante für Geräte mit Tuya-WBR3-Modul (Firmware, Karten-Container, Protokoll), Beitrag von
+  user98258 (Issue #1). Eigener Parser, eigenes Kartenformat; die Regel „in allen drei Varianten nachziehen“
+  gilt dafür nicht. Nichts davon ist hier am Gerät geprüft.
 
 ## Regeln
 
